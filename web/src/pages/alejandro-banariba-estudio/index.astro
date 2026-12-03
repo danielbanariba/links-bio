@@ -1,0 +1,64 @@
+---
+// Home page of "Alejandro Banariba Estudio", the OAuth app of the desktop tool that publishes
+// videos to the Alejandro Banariba YouTube channel. Google requires a public home page and a
+// privacy policy on a domain the developer owns before the app can leave "Testing" (where its
+// refresh tokens expire after 7 days). The privacy policy is the sibling page privacy.astro.
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import '../../styles/global.css';
+
+const pageTitle = 'Alejandro Banariba Estudio | Daniel Banariba';
+const canonical = 'https://danielbanariba.com/alejandro-banariba-estudio';
+const channel = 'https://www.youtube.com/channel/UCej8DcgT1nzXWajtU98E7UQ';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{pageTitle}</title>
+  <meta name="description" content="Alejandro Banariba Estudio is the private desktop tool Daniel Banariba uses to publish videos to his Alejandro Banariba YouTube channel." />
+  <link rel="canonical" href={canonical} />
+</head>
+<body class="form-page">
+  <Navbar />
+
+  <main class="form-page__main" id="main" tabindex="-1">
+    <div class="form-page__header">
+      <h1 class="form-page__title">Alejandro Banariba Estudio</h1>
+      <p class="form-page__subtitle">
+        The desktop tool Daniel Banariba uses to publish videos to his own YouTube channel,
+        <a href={channel}>Alejandro Banariba</a>.
+      </p>
+    </div>
+
+    <div class="legal">
+      <p>
+        Alejandro Banariba Estudio runs only on Daniel Banariba's own computer. It is not offered
+        to the public, and nobody else signs in to it. It uses the YouTube Data API and the
+        YouTube Analytics API to:
+      </p>
+      <ul>
+        <li>upload the videos he makes, as private or scheduled, and set their titles,
+          descriptions, thumbnails, captions and audio tracks;</li>
+        <li>add those videos to the channel's playlists;</li>
+        <li>read the channel's own statistics, to plan the next videos.</li>
+      </ul>
+      <p>
+        Read how it handles Google user data in the
+        <a href="/alejandro-banariba-estudio/privacy">privacy policy</a>.
+      </p>
+    </div>
+  </main>
+
+  <Footer />
+</body>
+</html>
+
+<style>
+  .legal { max-width: 680px; margin: 0 auto; text-align: left; line-height: 1.6; }
+  .legal h2 { margin: 1.6em 0 0.4em; font-size: 1.25rem; }
+  .legal p, .legal ul { margin: 0 0 1em; }
+  .legal ul { padding-left: 1.4em; list-style: disc; }
+  .legal a, .form-page__subtitle a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>

@@ -1,0 +1,91 @@
+---
+// Privacy policy of the "Alejandro Banariba Estudio" OAuth app (see index.astro in this folder).
+// The YouTube API Services Developer Policies require it to link the YouTube Terms of Service and
+// the Google Privacy Policy, and to say how a user revokes access.
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import '../../styles/global.css';
+
+const pageTitle = 'Privacy policy, Alejandro Banariba Estudio | Daniel Banariba';
+const canonical = 'https://danielbanariba.com/alejandro-banariba-estudio/privacy';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{pageTitle}</title>
+  <meta name="description" content="How Alejandro Banariba Estudio uses, stores and protects Google user data." />
+  <link rel="canonical" href={canonical} />
+</head>
+<body class="form-page">
+  <Navbar />
+
+  <main class="form-page__main" id="main" tabindex="-1">
+    <div class="form-page__header">
+      <h1 class="form-page__title">Privacy policy</h1>
+      <p class="form-page__subtitle">
+        <a href="/alejandro-banariba-estudio">Alejandro Banariba Estudio</a>. Last updated:
+        December 3, 2026.
+      </p>
+    </div>
+
+    <div class="legal">
+      <h2>Who runs it</h2>
+      <p>
+        Alejandro Banariba Estudio is a desktop tool run by Daniel Banariba on his own computer, to
+        manage his own YouTube channel. Only he signs in to it. To ask anything about this policy,
+        use the contact form on <a href="/">danielbanariba.com</a>.
+      </p>
+
+      <h2>Google user data it accesses</h2>
+      <p>
+        Through the YouTube Data API and the YouTube Analytics API, and only for the channel whose
+        owner signs in, it accesses: the channel's identity (id and name), its videos, playlists,
+        captions and thumbnails, and its statistics (views, watch time and similar reports).
+      </p>
+
+      <h2>How it uses that data</h2>
+      <p>
+        Only to upload and manage the owner's own videos and playlists, and to read the channel's
+        statistics to plan new videos. It does not use the data for advertising, does not sell it,
+        does not share it with anyone, and does not use it to train machine-learning models.
+        The use of information received from Google APIs adheres to the
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API
+        Services User Data Policy</a>, including the Limited Use requirements.
+      </p>
+
+      <h2>Storage and deletion</h2>
+      <p>
+        The access tokens and the data read from YouTube are stored only on that computer, in a
+        folder only its user can read. There is no server and no copy anywhere else. Access ends
+        when the owner revokes it, and the stored tokens are then deleted.
+      </p>
+
+      <h2>YouTube API Services</h2>
+      <p>
+        This tool uses YouTube API Services. Using it means agreeing to the
+        <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Google's handling of
+        your data is described in the <a href="https://policies.google.com/privacy">Google Privacy
+        Policy</a>.
+      </p>
+
+      <h2>Revoking access</h2>
+      <p>
+        Access can be revoked at any time from the
+        <a href="https://myaccount.google.com/permissions">Google account permissions page</a>.
+      </p>
+    </div>
+  </main>
+
+  <Footer />
+</body>
+</html>
+
+<style>
+  .legal { max-width: 680px; margin: 0 auto; text-align: left; line-height: 1.6; }
+  .legal h2 { margin: 1.6em 0 0.4em; font-size: 1.25rem; }
+  .legal p, .legal ul { margin: 0 0 1em; }
+  .legal ul { padding-left: 1.4em; list-style: disc; }
+  .legal a, .form-page__subtitle a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>
