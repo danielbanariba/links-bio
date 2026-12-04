@@ -1,0 +1,61 @@
+---
+// Home page of "YT Dashboard", the OAuth app of the local dashboard that shows the statistics of
+// Daniel Banariba's YouTube channels side by side. Google requires a public home page and a privacy
+// policy on a domain the developer owns before the app can leave "Testing" (where its refresh
+// tokens expire after 7 days). The privacy policy is the sibling page privacy.astro.
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import '../../styles/global.css';
+
+const pageTitle = 'YT Dashboard | Daniel Banariba';
+const canonical = 'https://danielbanariba.com/yt-dashboard';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{pageTitle}</title>
+  <meta name="description" content="YT Dashboard is the private dashboard Daniel Banariba uses to follow the statistics of his own YouTube channels." />
+  <link rel="canonical" href={canonical} />
+</head>
+<body class="form-page">
+  <Navbar />
+
+  <main class="form-page__main" id="main" tabindex="-1">
+    <div class="form-page__header">
+      <h1 class="form-page__title">YT Dashboard</h1>
+      <p class="form-page__subtitle">
+        The dashboard Daniel Banariba uses to follow the statistics of his own YouTube channels.
+      </p>
+    </div>
+
+    <div class="legal">
+      <p>
+        YT Dashboard runs only on Daniel Banariba's own computer. It is not offered to the public,
+        and nobody else signs in to it. It uses the YouTube Data API and the YouTube Analytics API,
+        with read-only access, to show his channels side by side:
+      </p>
+      <ul>
+        <li>each channel's name, picture, subscriber count and total views;</li>
+        <li>daily views, watch time and subscribers gained and lost;</li>
+        <li>estimated revenue, for channels in the YouTube Partner Program.</li>
+      </ul>
+      <p>
+        It never uploads, edits or deletes anything on YouTube. Read how it handles Google user data
+        in the <a href="/yt-dashboard/privacy">privacy policy</a>.
+      </p>
+    </div>
+  </main>
+
+  <Footer />
+</body>
+</html>
+
+<style>
+  .legal { max-width: 680px; margin: 0 auto; text-align: left; line-height: 1.6; }
+  .legal h2 { margin: 1.6em 0 0.4em; font-size: 1.25rem; }
+  .legal p, .legal ul { margin: 0 0 1em; }
+  .legal ul { padding-left: 1.4em; list-style: disc; }
+  .legal a, .form-page__subtitle a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>
