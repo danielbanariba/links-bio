@@ -266,6 +266,13 @@ to the logged-in CLI session otherwise. ⚠️ **Pushing `main` deploys to produ
   in-app Reflex daemon thread, both retired once the Reflex app itself was removed (T5/T7). A failure
   triggers `OnFailure=notify-failure@%n.service` (`scripts/notify_failure.py`), the single email alert
   mechanism for every systemd unit in this project — see "Deployment" below.
+- **No uploads playlist is a failure.** When YouTube returns no channel (`get_uploads_playlist_id` gets no
+  items), the sync prints which channel it asked for (`YOUTUBE_CHANNEL_ID` with the API key, or the OAuth
+  account's `mine=True`) and `run_sync` raises, so the unit fails and alerts. It used to print an error and
+  return: from 2026-11-16 to 2026-12-26 every run asked for the terminated old channel
+  (`UCa5U18nMgHUsqg-zsE1779Q`) and "succeeded". The 3,003 albums the DB held then all came from that channel,
+  and their videos no longer play. The current channel is `UCq7P63C7hEXTbBajaE99Y1Q` (@daniel_banariba,
+  `web/src/lib/channel.ts`, linked from the bio and from every archive page's footer).
 - **Merges deploy on their own, and never alongside the sync.** `links-bio-deploy.timer` (every 5 min)
   runs `scripts/deploy_on_merge.py`, which pulls a new merge and builds+deploys it (see "Deployment").
   Both jobs hold one lock, `links_bio/deploy_lock.py` (an `flock` on the gitignored `.deploy.lock`), for
