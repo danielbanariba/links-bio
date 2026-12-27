@@ -457,6 +457,11 @@ def is_single_or_short(description):
     )
 
 
+def is_lyric_video(title):
+    """True for a lyric video: one song, with ⟨LYRIC VIDEO⟩ where an album has ⟨FULL ALBUM⟩."""
+    return parse_title_metadata(title)["tipo"] == "Lyric Video"
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # PLAYLIST CACHE
 # ═══════════════════════════════════════════════════════════════════════
@@ -795,10 +800,10 @@ def run_sync(
             video_id = video.get("video_id")
             title = video.get("title", "")
 
-            # Singles and Shorts are not albums. One already in the DB goes
-            # now, in any sync and past the orphan threshold: the channel
-            # just listed it, so this is no incomplete fetch.
-            if is_single_or_short(video.get("description")):
+            # Singles, Shorts and lyric videos are not albums. One already in
+            # the DB goes now, in any sync and past the orphan threshold: the
+            # channel just listed it, so this is no incomplete fetch.
+            if is_single_or_short(video.get("description")) or is_lyric_video(title):
                 not_albums += 1
                 listed = session.exec(
                     select(Album).where(Album.youtube_video_id == video_id)
@@ -806,7 +811,7 @@ def run_sync(
                 if listed:
                     delete_albums(session, [listed])
                     removed += 1
-                    print(f"  [{idx}/{len(videos)}] - sacado (sencillo o Short): {video_id}")
+                    print(f"  [{idx}/{len(videos)}] - sacado (no es un disco): {video_id}")
                 continue
 
             # Parse metadata
@@ -894,8 +899,8 @@ def run_sync(
     print(f"  Insertados: {inserted}")
     print(f"  Actualizados: {updated}")
     print(f"  Omitidos: {skipped}")
-    print(f"  Sencillos y Shorts omitidos: {not_albums}")
-    print(f"  Sencillos y Shorts sacados de la DB: {removed}")
+    print(f"  Sencillos, Shorts y videos líricos omitidos: {not_albums}")
+    print(f"  Sencillos, Shorts y videos líricos sacados de la DB: {removed}")
     print(f"  Huerfanos eliminados: {cleanup_result['deleted']}")
     print(f"  Errores: {errors}")
     print("=" * 60)

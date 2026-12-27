@@ -5,6 +5,8 @@ visualizer per track) and 4 Shorts in the archive as if they were albums.
 click-auto-editor uploads both with a description that opens with
 'Band - “Track”'. Ten real albums have no ⟨FULL ALBUM⟩ tag in their title,
 because it was shortened to 100 characters, so the title cannot tell them apart.
+Lyric videos are one song too: their title carries ⟨LYRIC VIDEO⟩ where an album
+has ⟨FULL ALBUM⟩ (2026-12-27).
 """
 from __future__ import annotations
 
@@ -66,6 +68,20 @@ SHORT = {
 }
 
 
+LYRIC_VIDEO = {
+    "video_id": "lyric000001",
+    "title": "🇭🇳 Banda Cuatro - Una Canción (2025) • [Grindcore] ⟨LYRIC VIDEO⟩",
+    "description": (
+        "Banda Cuatro • Una Canción • Grindcore 🇭🇳\n"
+        "\n"
+        "🎧 Listen & Download"
+    ),
+    "published_at": "2026-12-23T10:00:00Z",
+    "view_count": 20,
+    "duration": "PT4M1S",
+}
+
+
 @pytest.fixture
 def db(monkeypatch):
     """An empty in-memory DB in place of reflex.db."""
@@ -123,7 +139,7 @@ def test_a_sync_leaves_singles_and_shorts_out_and_keeps_an_album_whose_title_los
     _sync(monkeypatch, [ALBUM, SINGLE, SHORT], solo_nuevos=True)
 
     assert _video_ids(db) == {ALBUM["video_id"]}
-    assert "Sencillos y Shorts omitidos: 2" in capsys.readouterr().out
+    assert "Sencillos, Shorts y videos líricos omitidos: 2" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(
@@ -165,7 +181,7 @@ def test_a_sync_removes_singles_and_shorts_already_in_the_db_with_their_tracks(
     assert _video_ids(db) == {ALBUM["video_id"]}
     assert _album_ids_with(db, Track) == {album}
     assert _album_ids_with(db, SimilarBand) == set()
-    assert "Sencillos y Shorts sacados de la DB: 2" in capsys.readouterr().out
+    assert "Sencillos, Shorts y videos líricos sacados de la DB: 2" in capsys.readouterr().out
 
 
 def test_a_full_sync_still_removes_an_album_no_longer_on_the_channel_with_its_tracks(db, monkeypatch):
@@ -177,3 +193,26 @@ def test_a_full_sync_still_removes_an_album_no_longer_on_the_channel_with_its_tr
     assert _video_ids(db) == {ALBUM["video_id"]}
     assert _album_ids_with(db, Track) == {album}
     assert _album_ids_with(db, SimilarBand) == {album}
+
+
+def test_a_sync_leaves_lyric_videos_out_and_removes_one_already_in_the_db(db, monkeypatch, capsys):
+    album = _add(db, ALBUM, tracks=2)
+    _add(db, LYRIC_VIDEO, similar_bands=1)
+    new_lyric_video = {**LYRIC_VIDEO, "video_id": "lyric000002"}
+
+    _sync(monkeypatch, [ALBUM, LYRIC_VIDEO, new_lyric_video], solo_nuevos=True)
+
+    assert _video_ids(db) == {ALBUM["video_id"]}
+    assert _album_ids_with(db, Track) == {album}
+    assert _album_ids_with(db, SimilarBand) == set()
+    out = capsys.readouterr().out
+    assert "Sencillos, Shorts y videos líricos omitidos: 2" in out
+    assert "Sencillos, Shorts y videos líricos sacados de la DB: 1" in out
+
+
+def test_an_album_named_lyric_video_stays(db, monkeypatch):
+    album = {**ALBUM, "title": "🇧🇷 Banda Cinco - Lyric Video (2019) • [Death Metal] ⟨FULL ALBUM⟩"}
+
+    _sync(monkeypatch, [album], solo_nuevos=True)
+
+    assert _video_ids(db) == {ALBUM["video_id"]}
