@@ -436,6 +436,27 @@ def parse_duration_to_minutes(duration_str):
     return total if total > 0 else None
 
 
+# The channel's singles and Shorts, as click-auto-editor uploads them
+# (sencillos/subida.py, sencillos/shorts.py): the description opens with
+# 'Band - “Track”', then the release the track comes from ('from the EP “X”
+# (2023)') or, in a Short, where the full release is ('The full album is in
+# the related video above the title.'). An album opens with its title line.
+# The title cannot tell them apart: an album title shortened to 100
+# characters loses its ⟨FULL ALBUM⟩ tag as well.
+_SINGLE_FIRST_LINE = re.compile(r"^.+ - “[^”]+”$")
+_SINGLE_SECOND_LINE = re.compile(r"^(from |The full .+ is in the related video)")
+
+
+def is_single_or_short(description):
+    """True for the description of a single or a Short, which the archive leaves out."""
+    lines = (description or "").strip().splitlines()
+    return (
+        len(lines) >= 2
+        and bool(_SINGLE_FIRST_LINE.match(lines[0].strip()))
+        and bool(_SINGLE_SECOND_LINE.match(lines[1].strip()))
+    )
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # PLAYLIST CACHE
 # ═══════════════════════════════════════════════════════════════════════
@@ -626,6 +647,19 @@ def update_view_counts(session):
     print(f"   {updated} albums actualizados con view counts")
 
 
+def delete_albums(session, albums):
+    """Delete `albums` with their tracks and similar bands. The caller commits."""
+    from sqlmodel import delete
+
+    album_ids = [a.id for a in albums]
+    if not album_ids:
+        return
+    session.exec(delete(Track).where(col(Track.album_id).in_(album_ids)))
+    session.exec(delete(SimilarBand).where(col(SimilarBand.album_id).in_(album_ids)))
+    for a in albums:
+        session.delete(a)
+
+
 def cleanup_orphan_albums(session, active_video_ids, dry_run=False, safety_threshold=0.05):
     """
     Elimina de la DB los albums cuyo youtube_video_id ya no aparece en active_video_ids.
@@ -639,8 +673,6 @@ def cleanup_orphan_albums(session, active_video_ids, dry_run=False, safety_thres
     Returns:
         dict: {'orphans': [...], 'deleted': int, 'aborted': bool, 'reason': str}
     """
-    from sqlmodel import delete
-
     active_set = set(active_video_ids)
     db_albums = session.exec(
         select(Album).where(Album.youtube_video_id != "")
@@ -672,11 +704,7 @@ def cleanup_orphan_albums(session, active_video_ids, dry_run=False, safety_thres
     if dry_run:
         return {"orphans": orphans, "deleted": 0, "aborted": False, "reason": "dry_run"}
 
-    orphan_ids = [a.id for a in orphans]
-    session.exec(delete(Track).where(col(Track.album_id).in_(orphan_ids)))
-    session.exec(delete(SimilarBand).where(col(SimilarBand.album_id).in_(orphan_ids)))
-    for a in orphans:
-        session.delete(a)
+    delete_albums(session, orphans)
     session.commit()
 
     return {"orphans": orphans, "deleted": n_orphans, "aborted": False, "reason": "ok"}
@@ -754,6 +782,8 @@ def run_sync(
     inserted = 0
     updated = 0
     skipped = 0
+    not_albums = 0
+    removed = 0
     errors = 0
 
     session = Session(engine).__enter__()
@@ -764,6 +794,20 @@ def run_sync(
         for idx, video in enumerate(videos, start=1):
             video_id = video.get("video_id")
             title = video.get("title", "")
+
+            # Singles and Shorts are not albums. One already in the DB goes
+            # now, in any sync and past the orphan threshold: the channel
+            # just listed it, so this is no incomplete fetch.
+            if is_single_or_short(video.get("description")):
+                not_albums += 1
+                listed = session.exec(
+                    select(Album).where(Album.youtube_video_id == video_id)
+                ).first()
+                if listed:
+                    delete_albums(session, [listed])
+                    removed += 1
+                    print(f"  [{idx}/{len(videos)}] - sacado (sencillo o Short): {video_id}")
+                continue
 
             # Parse metadata
             title_meta = parse_title_metadata(title)
@@ -850,6 +894,8 @@ def run_sync(
     print(f"  Insertados: {inserted}")
     print(f"  Actualizados: {updated}")
     print(f"  Omitidos: {skipped}")
+    print(f"  Sencillos y Shorts omitidos: {not_albums}")
+    print(f"  Sencillos y Shorts sacados de la DB: {removed}")
     print(f"  Huerfanos eliminados: {cleanup_result['deleted']}")
     print(f"  Errores: {errors}")
     print("=" * 60)
