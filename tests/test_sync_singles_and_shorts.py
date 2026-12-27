@@ -126,6 +126,32 @@ def test_a_sync_leaves_singles_and_shorts_out_and_keeps_an_album_whose_title_los
     assert "Sencillos y Shorts omitidos: 2" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(
+    "description",
+    [
+        'Banda Uno - “Un Disco”\n\nTracklist:\n0:00 Primer Tema',
+        "🇧🇷 Banda Uno - Un Disco (2022) • [Death Metal]\nfrom the vaults, remastered in 2024",
+        'Banda Uno - “Un Disco”',
+        "",
+        None,
+    ],
+    ids=[
+        "quoted-first-line-only",
+        "from-second-line-only",
+        "one-line",
+        "empty",
+        "none",
+    ],
+)
+def test_an_album_matching_only_part_of_the_single_format_stays(db, monkeypatch, description):
+    album = {**ALBUM, "description": description}
+    _add(db, {**album, "description": description or ""})
+
+    _sync(monkeypatch, [album], solo_nuevos=True)
+
+    assert _video_ids(db) == {ALBUM["video_id"]}
+
+
 def test_a_sync_removes_singles_and_shorts_already_in_the_db_with_their_tracks(
     db, monkeypatch, capsys
 ):
