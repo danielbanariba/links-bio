@@ -6,7 +6,8 @@
 //     playing" with an empty frame until something plays, and the five most
 //     played albums (YouTube views), each a ▶ with its own queue. Once an album
 //     plays, the Player's video takes this panel's place.
-//   - the links the shell's navigation has no room for (Promote, Newsletter).
+//   - the links the shell's navigation has no room for (the YouTube channel,
+//     Promote, Newsletter).
 //   - the persistent Player island. It comes after the page in DOM and tab order
 //     (it is fixed to the viewport, so where it sits in the markup does not move
 //     it on screen), and transition:persist keeps the SAME instance across
@@ -24,6 +25,7 @@ import { getMostPlayed } from '../lib/db.js';
 import { playAttrs } from '../lib/cardPlay.js';
 import { displayTitle } from '../lib/title.js';
 import { GLYPH_PLAY } from '../lib/icons.js';
+import { YOUTUBE_CHANNEL_URL } from '../lib/channel.js';
 
 const isMetalArchive = Astro.url.pathname.startsWith('/metal-archive');
 const mostPlayed = isMetalArchive
@@ -77,6 +79,7 @@ const views = (n: number | undefined) => `${(n ?? 0).toLocaleString('en-US')} vi
 {isMetalArchive
   ? (
     <footer class="footer">
+      <a href={YOUTUBE_CHANNEL_URL} rel="noopener noreferrer">YouTube channel</a>
       <a href="/metal-archive/submit">Submit a band</a>
       <a href="/metal-archive/promo">Promote your album</a>
       <a href="/metal-archive/newsletter">Newsletter</a>

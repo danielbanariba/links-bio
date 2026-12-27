@@ -5,6 +5,7 @@
 //
 // The Metal Archive lives under /metal-archive/ (see src/pages/metal-archive/).
 import Navbar from '../components/Navbar.astro';
+import { YOUTUBE_CHANNEL_URL } from '../lib/channel.js';
 import '../styles/global.css';
 
 const currentYear = new Date().getFullYear();
@@ -14,7 +15,7 @@ const SOCIAL = {
   github:    'https://github.com/danielbanariba',
   instagram: 'https://www.instagram.com/danielbanariba/',
   facebook:  'https://www.facebook.com/profile.php?id=100063668491929',
-  youtube:   'https://www.youtube.com/channel/UCa5U18nMgHUsqg-zsE1779Q',
+  youtube:   YOUTUBE_CHANNEL_URL,
   tiktok:    'https://www.tiktok.com/@danielbanariba',
   linkedin:  'https://www.linkedin.com/in/danielbanariba/',
   // The software engineering portfolio. Without this link search engines treat
