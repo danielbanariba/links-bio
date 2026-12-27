@@ -273,6 +273,12 @@ to the logged-in CLI session otherwise. ⚠️ **Pushing `main` deploys to produ
   (`UCa5U18nMgHUsqg-zsE1779Q`) and "succeeded". The 3,003 albums the DB held then all came from that channel,
   and their videos no longer play. The current channel is `UCq7P63C7hEXTbBajaE99Y1Q` (@daniel_banariba,
   `web/src/lib/channel.ts`, linked from the bio and from every archive page's footer).
+- **Singles and Shorts are not albums.** The channel also uploads one visualizer per track and Shorts
+  (click-auto-editor's `sencillos/`). Their description opens with `Band - “Track”`, then `from the EP “X”`
+  or, in a Short, `The full album is in the related video…` (`is_single_or_short`). Every sync leaves them
+  out and removes any already in the DB, with no orphan threshold: the channel just listed them. The
+  title cannot tell them apart, since an album title shortened to 100 characters loses its ⟨FULL ALBUM⟩
+  tag too. On 2026-12-26 the first sync of the current channel had let in 36 singles and 4 Shorts.
 - **Merges deploy on their own, and never alongside the sync.** `links-bio-deploy.timer` (every 5 min)
   runs `scripts/deploy_on_merge.py`, which pulls a new merge and builds+deploys it (see "Deployment").
   Both jobs hold one lock, `links_bio/deploy_lock.py` (an `flock` on the gitignored `.deploy.lock`), for
