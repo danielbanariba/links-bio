@@ -122,6 +122,7 @@ def get_uploads_playlist_id():
     if using_api_key:
         from links_bio.youtube_auth import get_channel_id_from_env_or_derive
         channel_id = get_channel_id_from_env_or_derive(_yt["client"])
+        asked = f"el canal {channel_id} (API key)"
         response = yt_execute(
             lambda yt, cid=channel_id: yt.channels().list(
                 part="contentDetails",
@@ -130,6 +131,7 @@ def get_uploads_playlist_id():
             )
         )
     else:
+        asked = "el canal de la cuenta OAuth (mine=True)"
         response = yt_execute(
             lambda yt: yt.channels().list(
                 part="contentDetails",
@@ -140,6 +142,8 @@ def get_uploads_playlist_id():
 
     items = response.get("items", [])
     if not items:
+        # A terminated channel answers with no items: say which one was asked
+        print(f"   YouTube no devolvio {asked}.")
         return None
     return items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
 
@@ -721,8 +725,12 @@ def run_sync(
     print("[2/6] Obteniendo playlist de uploads del canal...")
     uploads_id = get_uploads_playlist_id()
     if not uploads_id:
-        print("   ERROR: No se encontro la playlist de uploads.")
-        return
+        # Raising, not returning: sync_and_deploy counts the step as failed and
+        # links-bio-sync.service's OnFailure alert fires
+        raise RuntimeError(
+            "No se encontro la playlist de uploads: si el canal fue cerrado, "
+            "YOUTUBE_CHANNEL_ID (o la cuenta OAuth) tiene que apuntar al canal actual."
+        )
     print(f"   Playlist ID: {uploads_id}")
     print()
 
